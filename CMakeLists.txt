@@ -27,14 +27,14 @@ juce_add_plugin(Bassify
     IS_MIDI_EFFECT         FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_CATEGORY          "Fx"
-    VST3_CATEGORY          "Distortion"
-    VST3_CATEGORY          "Filter"
 )
 
 target_sources(Bassify PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
 )
+
+juce_generate_juce_header(Bassify)
 
 target_compile_definitions(Bassify PUBLIC
     JUCE_WEB_BROWSER=0
@@ -46,9 +46,9 @@ target_compile_definitions(Bassify PUBLIC
 target_link_libraries(Bassify
     PRIVATE
         juce::juce_audio_utils
+        juce::juce_audio_processors
         juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags
 )
-juce_generate_juce_header(Bassify)
