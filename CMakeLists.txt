@@ -51,3 +51,4 @@ target_link_libraries(Bassify
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags
 )
+juce_generate_juce_header(Bassify)
