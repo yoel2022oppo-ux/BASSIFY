@@ -1,0 +1,41 @@
+name: Build Bassify VST3
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Collect artifact
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          FOUND=$(find build -type d -name "Bassify.vst3" | head -n 1)
+          echo "Found: $FOUND"
+          if [ -z "$FOUND" ]; then
+            echo "::error::找不到 Bassify.vst3"
+            find build -maxdepth 4
+            exit 1
+          fi
+          cp -r "$FOUND" artifacts/
+          ls -la artifacts/
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bassify-Windows-VST3
+          path: artifacts/
+          retention-days: 30
