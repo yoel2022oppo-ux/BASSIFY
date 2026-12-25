@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include <cmath>
 
 BassifyAudioProcessor::BassifyAudioProcessor()
     : AudioProcessor (BusesProperties()
@@ -19,22 +20,19 @@ BassifyAudioProcessor::~BassifyAudioProcessor() = default;
 juce::AudioProcessorValueTreeState::ParameterLayout
 BassifyAudioProcessor::createParameterLayout()
 {
-    std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
-
-    auto add = [&params] (const char* id, const char* name, float def)
+    auto make = [] (const char* id, const char* name, float def)
     {
-        params.push_back (std::make_unique<juce::AudioParameterFloat>(
+        return std::make_unique<juce::AudioParameterFloat>(
             juce::ParameterID { id, 1 }, name,
-            juce::NormalisableRange<float> (0.0f, 1.0f, 0.001f), def));
+            juce::NormalisableRange<float> (0.0f, 1.0f, 0.001f), def);
     };
 
-    add ("bassify",  "Bassify",  0.50f);
-    add ("growl",    "Growl",    0.50f);
-    add ("metallic", "Metallic", 0.40f);
-    add ("sub",      "Sub",      0.50f);
-    add ("crush",    "Crush",    0.50f);
-
-    return juce::AudioProcessorValueTreeState::ParameterLayout (std::move (params));
+    return juce::AudioProcessorValueTreeState::ParameterLayout (
+        make ("bassify",  "Bassify",  0.50f),
+        make ("growl",    "Growl",    0.50f),
+        make ("metallic", "Metallic", 0.40f),
+        make ("sub",      "Sub",      0.50f),
+        make ("crush",    "Crush",    0.50f));
 }
 
 void BassifyAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
